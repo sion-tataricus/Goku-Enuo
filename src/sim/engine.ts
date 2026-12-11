@@ -254,6 +254,7 @@ s.interruptWindow.resolve(s, true);
 s.interruptWindow = null;
 } else {
 log(s, "沈黙: 止める詠唱がない", "info");
+return false;
 }
 break;
 }
@@ -264,6 +265,7 @@ s.esunaNeeded.resolve(s, true);
 s.esunaNeeded = null;
 } else {
 log(s, "エスナ: 消すデバフがない", "info");
+return false;
 }
 break;
 }
