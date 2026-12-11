@@ -379,10 +379,11 @@ export function App() {
     id: AbilityId,
     label: string,
     icon: React.ReactNode,
-    opts?: { disabled?: boolean; highlight?: boolean; keyHint?: string },
+    opts?: { disabled?: boolean; highlight?: boolean; keyHint?: string; padHint?: string; unavailableReason?: string },
   ) => {
     const cdLeft = hud ? Math.max(0, (hud.cds[id] ?? 0) - hud.time) : 0;
     const disabled = opts?.disabled || cdLeft > 0;
+    const unavailable = !disabled && !opts?.highlight && !!opts?.unavailableReason;
     return (
       <button
         key={id}
@@ -395,12 +396,20 @@ export function App() {
             ? "animate-pulse border-red-400 bg-red-500/30 text-white"
             : disabled
               ? "border-white/10 bg-white/5 text-white/35"
-              : "border-white/15 bg-white/10 text-white hover:bg-white/20 active:bg-white/25"
+              : unavailable
+                ? "border-white/10 bg-white/5 text-white/55 hover:bg-white/10 active:bg-white/15"
+                : "border-white/15 bg-white/10 text-white hover:bg-white/20 active:bg-white/25"
         }`}
       >
         {icon}
         <span>{label}</span>
-        {opts?.keyHint && <span className="text-[10px] font-normal text-white/45">{opts.keyHint}</span>}
+        {opts?.keyHint && (
+          <span className="text-[10px] font-normal text-white/45">
+            {opts.keyHint}
+            {opts.padHint ? ` / ${opts.padHint}` : ""}
+          </span>
+        )}
+        {unavailable && <span className="text-[10px] font-normal text-amber-300/80">{opts.unavailableReason}</span>}
         {cdLeft > 0 && (
           <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/55 font-mono text-base text-white">
             {cdLeft.toFixed(0)}
@@ -629,17 +638,19 @@ className="min-h-11 rounded-lg bg-teal-400 px-4 font-bold text-[#06251f]"
 )}
 </div>
 <div className="flex gap-1.5">
-{abilityBtn("sprint", hud && hud.sprintLeft > 0? "スプリント中": "スプリント", <Footprints size={18} />, { keyHint: "Shift"})}
-{abilityBtn("jump", "ジャンプ", <ArrowBigUp size={18} />, { keyHint: "Space"})}
-{abilityBtn("armul", role === "tank"? "堅実魔": "アムレン", <Shield size={18} />, { keyHint: "Q"})}
+{abilityBtn("sprint", hud && hud.sprintLeft > 0? "スプリント中": "スプリント", <Footprints size={18} />, { keyHint: "Shift", padHint: "RB"})}
+{abilityBtn("jump", "ジャンプ", <ArrowBigUp size={18} />, { keyHint: "Space", padHint: "A"})}
+{abilityBtn("armul", role === "tank"? "堅実魔": "アムレン", <Shield size={18} />, { keyHint: "Q", padHint: "X"})}
 {role === "tank"
-? abilityBtn("interrupt", "沈黙", <VolumeX size={18} />, { keyHint: "E", highlight: hud?.interruptActive})
+? abilityBtn("interrupt", "沈黙", <VolumeX size={18} />, { keyHint: "E", padHint: "Y", highlight: hud?.interruptActive, unavailableReason: hud?.interruptActive ? undefined : "止める詠唱なし"})
 : abilityBtn("esuna", "エスナ", <Sparkles size={18} />, {
 keyHint: "E",
+padHint: "Y",
 disabled: role!== "healer",
 highlight: hud?.esunaActive,
+unavailableReason: role !== "healer" ? "ヒーラー専用" : hud?.esunaActive ? undefined : "消すデバフなし",
 })}
-{abilityBtn("attack", "攻撃", <Sword size={18} />, { keyHint: "F"})}
+{abilityBtn("attack", "攻撃", <Sword size={18} />, { keyHint: "F", padHint: "B"})}
 </div>
 </section>
 
@@ -841,7 +852,7 @@ FF14パッチ7.5極「極エヌオー討滅戦」のギミック位置取り練�
 ["A", "ジャンプ"],
 ["B", "攻撃"],
 ["X", "アムレン／堅実魔"],
-["Y", "沈黙（タンク）／エスナ（ヒーラー・DPS）※対象がある時だけ使えます"],
+["Y", "沈黙（タンク）／エスナ（ヒーラー専用）※対象がある時だけ使えます"],
 ["RB", "スプリント"],
 ["スタート", "再生／一時停止"],
 ].map(([btn, action]) => (
