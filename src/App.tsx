@@ -562,7 +562,7 @@ className="absolute inset-0 flex flex-col items-center justify-center gap-2 roun
 <Play size={52} />
 <span className="text-lg font-bold">タップして開始</span>
 <span className="px-6 text-center text-sm text-white/75">
-WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ。スマホでも開けますがキーボード推奨です。
+WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ。ゲームパッドは左スティック移動、RBスプリント、Aジャンプです。スマホでも開けますがキーボード推奨です。
 </span>
 </button>
 )}
@@ -830,8 +830,29 @@ className="flex min-h-9 w-full items-center gap-1.5 text-sm font-bold text-white
 FF14パッチ7.5極「極エヌオー討滅戦」のギミック位置取り練習用です。2D見下ろしで北が上、フィールドマーカーは床の円模様の少し外側に8方向（A=北、B=東、C=南、D=西、1=北東、2=南東、3=南西、4=北西）です。
 </p>
 <p>
-操作: WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ、Qアムレン／堅実魔、E沈黙／エスナ、F攻撃、P一時停止。クリック／タップで移動先指定、ゲームパッドのスティックにも対応しています。スマホでも開けますがキーボード推奨です。
+操作: WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ、Qアムレン／堅実魔、E沈黙／エスナ、F攻撃、P一時停止。クリック／タップで移動先指定にも対応しています。スマホでも開けますがキーボード推奨です。
 </p>
+<div>
+<p className="mb-1 font-bold text-white/85">ゲームパッド（Xbox配列）</p>
+<table className="w-full border-collapse text-left">
+<tbody>
+{[
+["左スティック", "移動"],
+["A", "ジャンプ"],
+["B", "攻撃"],
+["X", "アムレン／堅実魔"],
+["Y", "沈黙（タンク）／エスナ（ヒーラー・DPS）※対象がある時だけ使えます"],
+["RB", "スプリント"],
+["スタート", "再生／一時停止"],
+].map(([btn, action]) => (
+<tr key={btn} className="border-t border-white/10">
+<td className="py-1 pr-3 font-bold text-white/85">{btn}</td>
+<td className="py-1">{action}</td>
+</tr>
+))}
+</tbody>
+</table>
+</div>
 <p>
 実戦との違い（簡略化）: 詠唱時間・範囲の大きさ・ダメージ量・雑魚のHPは練習用に調整しています。ボットは原則ミスしません。ボスのHPは味方の火力を想定して減り、攻撃ボタンでボスを殴ると少し早くなります。約11分で時間切れになります。ジョブの回しや軽減・回復の再現はしていません。
 </p>
