@@ -343,7 +343,7 @@ export function App() {
 
   useEffect(() => {
     const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el) el.scrollTop = 0;
   }, [hud?.log.length]);
 
   const role = ROLE_OF[settings.position];
@@ -684,9 +684,9 @@ style={{ width: `${m.hp}%`}}
 <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-white/10 bg-[#141a2e] p-3">
 <h2 className="mb-2 text-sm font-bold text-white/80">被弾ログ</h2>
 <div ref={logRef} className="max-h-56 flex-1 space-y-1 overflow-y-auto pr-1 lg:max-h-none">
-{hud?.log.map((entry, i) => (
+{hud && [...hud.log].reverse().map((entry, i) => (
 <p
-key={i}
+key={hud.log.length - 1 - i}
 className={`text-[13px] leading-snug ${
 entry.kind === "hit"
 ? "text-red-300"
