@@ -19,13 +19,14 @@ interface Settings {
   showTelegraph: boolean;
   guideOn: boolean;
   fixedSeed: boolean;
+  leadIn: boolean;
   seed: number;
   chaseStyle: "nukemaru" | "rei";
 }
 
 const DEFAULT_SETTINGS: Settings = {
   position: "D1", speed: 1, damageOn: true, autoPause: true,
-  showTelegraph: true, guideOn: true, fixedSeed: false, seed: 12345,
+  showTelegraph: true, guideOn: true, fixedSeed: false, leadIn: true, seed: 12345,
   chaseStyle: "nukemaru",
 };
 
@@ -211,7 +212,8 @@ export function App() {
   const startFrom = useCallback((time: number, keepSeed = false) => {
     const st = settingsRef.current;
     const seed = keepSeed || st.fixedSeed ? currentSeed : freshSeed();
-    newRun(Math.max(0, time - 3), seed);
+    const lead = st.leadIn ? 3 : 0;
+    newRun(Math.max(0, time - lead), seed);
     if (simRef.current) simRef.current.playing = true;
   }, [currentSeed, newRun]);
 
@@ -453,7 +455,7 @@ className="flex min-h-10 items-center gap-1.5 rounded-lg bg-teal-400 px-4 font-b
 </button>
 <button
 type="button"
-onClick={() => startFrom(startAt + 3, true)}
+onClick={() => startFrom(startAt + (settings.leadIn ? 3 : 0), true)}
 aria-label="同じパターンでリセット"
 className="flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 text-sm font-semibold hover:bg-white/20"
 >
@@ -586,7 +588,7 @@ WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ。ゲーム
 </button>
 <button
 type="button"
-onClick={() => startFrom(TIMELINE[currentTimelineIdx]?.time?? 3, true)}
+onClick={() => startFrom(TIMELINE[currentTimelineIdx]?.time?? 0, true)}
 className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold"
 >
 このギミックから再開
@@ -605,15 +607,15 @@ className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold
 <div className="flex flex-wrap justify-center gap-2">
 <button
 type="button"
-onClick={() => startFrom(TIMELINE[currentTimelineIdx]?.time?? 3, true)}
+onClick={() => startFrom(TIMELINE[currentTimelineIdx]?.time?? 0, true)}
 className="min-h-11 rounded-lg bg-teal-400 px-4 font-bold text-[#06251f]"
 >
 このギミックから再開
 </button>
-<button type="button" onClick={() => startFrom(3, true)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
+<button type="button" onClick={() => startFrom(0, true)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
 同じパターンで最初から
 </button>
-<button type="button" onClick={() => startFrom(3, false)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
+<button type="button" onClick={() => startFrom(0, false)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
 新しいパターンで最初から
 </button>
 </div>
@@ -627,10 +629,10 @@ className="min-h-11 rounded-lg bg-teal-400 px-4 font-bold text-[#06251f]"
 {fmtTime(hud.time)} / 被弾 {hud.hits}回
 </p>
 <div className="flex flex-wrap justify-center gap-2">
-<button type="button" onClick={() => startFrom(3, false)} className="min-h-11 rounded-lg bg-teal-400 px-4 font-bold text-[#06251f]">
+<button type="button" onClick={() => startFrom(0, false)} className="min-h-11 rounded-lg bg-teal-400 px-4 font-bold text-[#06251f]">
 新しいパターンでもう一度
 </button>
-<button type="button" onClick={() => startFrom(3, true)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
+<button type="button" onClick={() => startFrom(0, true)} className="min-h-11 rounded-lg border border-white/25 bg-white/10 px-4 font-bold">
 同じパターンでもう一度
 </button>
 </div>
@@ -722,7 +724,7 @@ entry.kind === "hit"
 <h2 className="mb-2 text-sm font-bold text-white/80">タイムライン（クリックでそのギミックから開始）</h2>
 <div className="flex flex-wrap gap-1.5 pb-2">
 {[
-{ label: "前半開始", time: 3},
+{ label: "前半開始", time: 0},
 { label: "雑魚開始", time: 152},
 { label: "後半開始", time: 265},
 { label: "追跡開始", time: 444},
@@ -764,6 +766,7 @@ i === currentTimelineIdx
 {toggleRow("死亡時に自動一時停止", settings.autoPause, (v) => setSettings((s) => ({...s, autoPause: v})))}
 {toggleRow("予兆表示（OFFは上級練習）", settings.showTelegraph, (v) => setSettings((s) => ({...s, showTelegraph: v})))}
 {toggleRow("練習ガイド（説明＋立ち位置の輪）", settings.guideOn, (v) => setSettings((s) => ({...s, guideOn: v})))}
+{toggleRow("ギミックの3秒前から開始", settings.leadIn, (v) => setSettings((s) => ({...s, leadIn: v})))}
 {toggleRow("同じ乱数シードで繰り返す", settings.fixedSeed, (v) => setSettings((s) => ({...s, fixedSeed: v})))}
 <div className="flex min-h-9 items-center justify-between gap-2 text-sm text-white/85">
 <span>シード</span>
@@ -842,6 +845,9 @@ FF14パッチ7.5極「極エヌオー討滅戦」のギミック位置取り練�
 </p>
 <p>
 操作: WASD／矢印キー移動、Shiftスプリント、Spaceジャンプ、Qアムレン／堅実魔、E沈黙／エスナ、F攻撃、P一時停止。クリック／タップで移動先指定にも対応しています。スマホでも開けますがキーボード推奨です。
+</p>
+<p>
+タイムラインやフェーズ開始ボタンでギミックから始める時、設定「ギミックの3秒前から開始」がONなら詠唱開始の3秒前から、OFFなら詠唱開始ちょうどから始まります（既定はON）。「最初から」はどちらでも0:00からです。
 </p>
 <div>
 <p className="mb-1 font-bold text-white/85">ゲームパッド（Xbox配列）</p>
