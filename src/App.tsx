@@ -725,9 +725,9 @@ entry.kind === "hit"
 <div className="flex flex-wrap gap-1.5 pb-2">
 {[
 { label: "前半開始", time: 0},
-{ label: "雑魚開始", time: 152},
-{ label: "後半開始", time: 265},
-{ label: "追跡開始", time: 444},
+{ label: "雑魚開始", time: 149},
+{ label: "後半開始", time: 262},
+{ label: "追跡開始", time: 441},
 ].map((q) => (
 <button
 key={q.label}
